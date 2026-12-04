@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0B172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <title>PressureSense</title>
+
+  <style>
+    :root {
+      --primary: #0B172A;
+      --secondary: #142640;
+      --accent: #19C3B3;
+      --background: #F3F6FA;
+      --text: #FFFFFF;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    .header {
+      height: 62px;
+      min-height: 62px;
+      background: var(--primary);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(25,195,179,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 21px;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-name span {
+      color: var(--accent);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: #B8C7D9;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #28D98A;
+      border-radius: 50%;
+    }
+
+    .refresh-btn {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 17px;
+      margin-left: 12px;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      background: var(--background);
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: white;
+    }
+
+    /* LOADING SCREEN */
+    .loading {
+      position: absolute;
+      inset: 0;
+      background: var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 5;
+      transition: opacity 0.4s ease;
+    }
+
+    .loader-icon {
+      width: 58px;
+      height: 58px;
+      border: 4px solid rgba(255,255,255,0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .loading h2 {
+      margin-top: 22px;
+      color: white;
+      font-size: 21px;
+      letter-spacing: 0.5px;
+    }
+
+    .loading p {
+      margin-top: 8px;
+      color: #9AADC4;
+      font-size: 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* FOOTER */
+    .footer {
+      min-height: 27px;
+      background: var(--primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #8294AA;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    /* MOBILE */
+    @media (max-width: 600px) {
+      .header {
+        height: 55px;
+        min-height: 55px;
+        padding: 0 13px;
+      }
+
+      .brand-name {
+        font-size: 15px;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+      }
+
+      .status {
+        display: none;
+      }
+
+      .refresh-btn {
+        margin-left: 0;
+      }
+
+      .footer {
+        min-height: 22px;
+        font-size: 9px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">⌁</div>
+      <div class="brand-name">
+        Pressure<span>Sense</span>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center;">
+      <div class="status">
+        <span class="status-dot"></span>
+        Application Ready
+      </div>
+
+      <button class="refresh-btn"
+        onclick="refreshApp()"
+        title="Refresh Application">
+        ↻
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="loading" id="loading">
+      <div class="loader-icon"></div>
+      <h2>PressureSense</h2>
+      <p>Initializing application...</p>
+    </div>
+
+    <iframe
+      id="appFrame"
+      src="https://script.google.com/macros/s/AKfycbxLAQ96ELuJr40JLdaFakS4KFDMbpFMPGN3VPiuDI6dWUK2t8uVuiPRDHg9F8KMfJv3HA/exec"
+      allow="fullscreen"
+      onload="hideLoading()">
+    </iframe>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    PRESSURESENSE &copy; 2026 | ALL RIGHTS RESERVED
+  </footer>
+
+</div>
+
+<script>
+  const loading = document.getElementById("loading");
+  const appFrame = document.getElementById("appFrame");
+
+  function hideLoading() {
+    setTimeout(() => {
+      loading.style.opacity = "0";
+
+      setTimeout(() => {
+        loading.style.display = "none";
+      }, 400);
+
+    }, 500);
+  }
+
+  function refreshApp() {
+    loading.style.display = "flex";
+    loading.style.opacity = "1";
+
+    appFrame.src = appFrame.src;
+  }
+
+  // Fallback loading timeout
+  setTimeout(() => {
+    hideLoading();
+  }, 15000);
+</script>
+
+</body>
+</html>
